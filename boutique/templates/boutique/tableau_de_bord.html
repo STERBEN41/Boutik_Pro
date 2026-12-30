@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block titre %}Tableau de bord · BoutikPro{% endblock %}
+
+{% block contenu %}
+
+<h1>Tableau de bord</h1>
+
+<div class="indicateurs">
+    <div class="carte">
+        <span>Ventes du jour</span>
+        <strong>{{ nb_ventes_jour }}</strong>
+    </div>
+
+    <div class="carte">
+        <span>Chiffre d'affaires du jour</span>
+        <strong>{{ ca_jour }} FCFA</strong>
+    </div>
+
+    <div class="carte">
+        <span>7 derniers jours</span>
+        <strong>{{ ca_7_jours }} FCFA</strong>
+    </div>
+
+    <div class="carte">
+        <span>Mois en cours</span>
+        <strong>{{ ca_mois }} FCFA</strong>
+    </div>
+</div>
+
+<h2>Les 5 produits les plus vendus</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Unités vendues</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in top_produits %}
+        <tr>
+            <td>{{ p.nom }}</td>
+            <td>{{ p.vendus }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">Aucune vente.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Produits à commander</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Stock</th>
+            <th>Seuil</th>
+            <th>Fournisseur</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in alertes %}
+        <tr class="alerte">
+            <td>{{ p.nom }}</td>
+            <td>{{ p.stock }}</td>
+            <td>{{ p.seuil_alerte }}</td>
+            <td>{{ p.fournisseur|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Aucun produit en alerte.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Ventes du mois par mode de paiement</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Mode</th>
+            <th>Ventes</th>
+            <th>Montant (FCFA)</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for m in par_mode %}
+        <tr>
+            <td>{{ m.libelle }}</td>
+            <td>{{ m.nombre }}</td>
+            <td>{{ m.total|default:0 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Aucune vente ce mois-ci.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

@@ -44,4 +44,10 @@ urlpatterns = [
     views.vente_detail,
     name="vente_detail"
     ),
+
+    path(
+    "tableau-de-bord/",
+    views.tableau_de_bord,
+    name="tableau_de_bord"
+    ),
 ]

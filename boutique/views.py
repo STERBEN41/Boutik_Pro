@@ -1,6 +1,8 @@
 from django.contrib import messages
+from datetime import timedelta
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum, Count
+from django.utils import timezone
 from django.shortcuts import (
     get_object_or_404,
     redirect,
@@ -9,7 +11,7 @@ from django.shortcuts import (
 from django.contrib.auth.decorators import login_required, permission_required
 
 from .forms import LigneVenteForm, ProduitForm, VenteForm
-from .models import Categorie, Produit, Vente
+from .models import Categorie, Produit, Vente, LigneVente
 
 # Create your views here.
 
@@ -186,4 +188,70 @@ def vente_detail(request, pk):
             "vente": vente,
             "form": form
         }
+    )
+
+@permission_required("boutique.voir_tableau_de_bord", raise_exception=True)
+def tableau_de_bord(request):
+    maintenant = timezone.localtime()
+
+    debut_jour = maintenant.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
+    debut_mois = debut_jour.replace(day=1)
+
+    montant = F("quantite") * F("prix_unitaire")
+
+    def chiffre_affaires(depuis):
+        resultat = LigneVente.objects.filter(
+            vente__date__gte=depuis
+        ).aggregate(total=Sum(montant))
+
+        return resultat["total"] or 0
+
+    libelles = dict(Vente.ModePaiement.choices)
+
+    par_mode = (
+        Vente.objects.filter(date__gte=debut_mois)
+        .values("mode_paiement")
+        .annotate(
+            nombre=Count("id", distinct=True),
+            total=Sum(F("lignes__quantite") * F("lignes__prix_unitaire"))
+        )
+        .order_by("-total")
+    )
+
+    contexte = {
+        "ca_jour": chiffre_affaires(debut_jour),
+        "ca_mois": chiffre_affaires(debut_mois),
+        "ca_7_jours": chiffre_affaires(
+            maintenant - timedelta(days=7)
+        ),
+        "nb_ventes_jour": Vente.objects.filter(
+            date__gte=debut_jour
+        ).count(),
+
+        "top_produits": (
+            Produit.objects.annotate(
+                vendus=Sum("lignes__quantite")
+            )
+            .filter(vendus__gt=0)
+            .order_by("-vendus")[:5]
+        ),
+
+        "alertes": Produit.objects.filter(
+            actif=True,
+            stock__lte=F("seuil_alerte")
+        ),
+
+        "par_mode": [
+            {**m, "libelle": libelles[m["mode_paiement"]]}
+            for m in par_mode
+        ],
+    }
+
+    return render(
+        request,
+        "boutique/tableau_de_bord.html",
+        contexte
     )
