@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block titre %}
+    Vente n° {{ vente.pk }} · BoutikPro
+{% endblock %}
+
+{% block contenu %}
+
+<h1>Vente n° {{ vente.pk }}</h1>
+
+<div class="carte">
+
+    <p>
+        <strong>Date :</strong>
+        {{ vente.date|date:"d/m/Y H:i" }}
+    </p>
+
+    <p>
+        <strong>Client :</strong>
+        {{ vente.client|default:"Client de passage" }}
+    </p>
+
+    <p>
+        <strong>Paiement :</strong>
+        {{ vente.get_mode_paiement_display }}
+    </p>
+
+    <p>
+        <strong>Vendeur :</strong>
+        {{ vente.vendeur.username }}
+    </p>
+
+</div>
+
+<h2>Articles de la vente</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Sous-total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for ligne in vente.lignes.all %}
+
+            <tr>
+                <td>{{ ligne.produit }}</td>
+                <td>{{ ligne.quantite }}</td>
+                <td>{{ ligne.prix_unitaire }}</td>
+                <td>{{ ligne.sous_total }}</td>
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="4">
+                    Aucun article pour l'instant.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+    <tfoot>
+        <tr>
+            <th colspan="3">Total</th>
+            <th>{{ vente.total }} FCFA</th>
+        </tr>
+    </tfoot>
+
+</table>
+
+<h2>Ajouter un article</h2>
+
+<form method="post" class="carte">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Ajouter
+    </button>
+
+</form>
+
+<a href="{% url 'boutique:vente_nouvelle' %}">
+    Terminer et commencer une autre vente
+</a>
+
+{% endblock %}

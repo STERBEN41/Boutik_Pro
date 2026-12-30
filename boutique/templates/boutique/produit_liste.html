@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block titre %}
+Produits · BoutikPro
+{% endblock %}
+
+{% block contenu %}
+
+<h1>Produits</h1>
+
+{% if perms.boutique.add_produit %}
+
+    <a href="{% url 'boutique:produit_creer' %}">
+        + Nouveau produit
+    </a>
+
+{% endif %}
+
+<br> <br> <br>
+
+<form method="get" class="filtres">
+
+    <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        placeholder="Rechercher un produit..."
+    >
+
+    <select name="categorie">
+
+        <option value="">Toutes les catégories</option>
+
+        {% for c in categories %}
+            <option
+                value="{{ c.pk }}"
+                {% if c.pk|stringformat:"s" == categorie_id %}
+                    selected
+                {% endif %}
+            >
+                {{ c.nom }}
+            </option>
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Filtrer</button>
+
+</form>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Catégorie</th>
+            <th>Prix (FCFA)</th>
+            <th>Stock</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for p in produits %}
+
+            <tr class="{% if p.en_alerte %}alerte{% endif %}">
+
+                <td>
+                    <a href="{{ p.get_absolute_url }}">
+                        {{ p.nom }}
+                    </a>
+                </td>
+
+                <td>{{ p.categorie }}</td>
+
+                <td>{{ p.prix_vente }}</td>
+
+                <td>
+                    {{ p.stock }}
+                    {% if p.en_alerte %}
+                        ⚠
+                    {% endif %}
+                </td>
+
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="4">
+                    Aucun produit trouvé.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

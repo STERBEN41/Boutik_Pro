@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block titre %}
+{{ produit.nom }} · BoutikPro
+{% endblock %}
+
+{% block contenu %}
+
+<h1>{{ produit.nom }}</h1>
+
+<div class="carte">
+
+    <p>
+        <strong>Catégorie :</strong>
+        {{ produit.categorie }}
+    </p>
+
+    <p>
+        <strong>Fournisseur :</strong>
+        {{ produit.fournisseur|default:"—" }}
+    </p>
+
+    <p>
+        <strong>Prix d'achat :</strong>
+        {{ produit.prix_achat }} FCFA
+    </p>
+
+    <p>
+        <strong>Prix de vente :</strong>
+        {{ produit.prix_vente }} FCFA
+    </p>
+
+    <p>
+        <strong>Marge unitaire :</strong>
+        {{ produit.marge }} FCFA
+    </p>
+
+    <p>
+        <strong>Stock :</strong>
+        {{ produit.stock }}
+        (alerte à {{ produit.seuil_alerte }})
+
+        {% if produit.en_alerte %}
+            <span class="badge">À commander</span>
+        {% endif %}
+    </p>
+
+</div>
+
+{% if perms.boutique.change_produit %}
+
+    <a href="{% url 'boutique:produit_modifier' produit.pk %}">
+        Modifier ce produit
+    </a>
+
+{% endif %}
+
+<br> <br> <br> 
+
+<a href="{% url 'boutique:produit_liste' %}">
+    ← Retour à la liste
+</a>
+
+{% endblock %}

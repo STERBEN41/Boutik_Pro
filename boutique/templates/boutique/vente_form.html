@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+
+{% block titre %}
+    Nouvelle vente · BoutikPro
+{% endblock %}
+
+{% block contenu %}
+
+<h1>Nouvelle vente</h1>
+
+<div class="carte">
+
+    <p>
+        Renseignez les informations nécessaires
+        pour commencer une nouvelle vente.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Commencer la vente
+        </button>
+
+    </form>
+
+</div>
+
+<a href="{% url 'boutique:produit_liste' %}">
+    ← Retour aux produits
+</a>
+
+{% endblock %}

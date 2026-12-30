@@ -1,0 +1,71 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block titre %}BoutikPro{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <a class="logo" href="{% url 'boutique:produit_liste' %}">
+            BoutikPro
+        </a>
+
+        {% if user.is_authenticated %}
+            <nav>
+
+                <a href="{% url 'boutique:produit_liste' %}">
+                    Produits
+                </a>
+
+                <a href="{% url 'boutique:vente_nouvelle' %}">
+                    Nouvelle vente
+                </a>
+
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">
+                        Administration
+                    </a>
+                {% endif %}
+
+
+            </nav>
+
+            <span>{{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+
+                <button type="submit">
+                    Déconnexion
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}">
+                Connexion
+            </a>
+
+        {% endif %}
+    </header>
+
+    <main>
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">
+                {{ message }}
+            </p>
+        {% endfor %}
+
+        {% block contenu %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>
